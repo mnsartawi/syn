@@ -55,7 +55,20 @@ function ThemeHotkey() {
         return
       }
 
-      setTheme(resolvedTheme === "dark" ? "light" : "dark")
+      const next = resolvedTheme === "dark" ? "light" : "dark"
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches
+
+      if (!document.startViewTransition || reduceMotion) {
+        setTheme(next)
+        return
+      }
+
+      document.startViewTransition(() => {
+        document.documentElement.classList.toggle("dark", next === "dark")
+        setTheme(next)
+      })
     }
 
     window.addEventListener("keydown", onKeyDown)
